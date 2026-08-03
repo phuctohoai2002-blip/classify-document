@@ -1,0 +1,16 @@
+{
+  "bookmarks": [
+    {
+      "url": "https://www.youtube.com/watch?v=example",
+      "title": "English lesson",
+      "folderLevel1": "Learning",
+      "folderLevel2": "Ngoại ngữ",
+      "folderLevel3": "Tiếng Anh",
+      "source": "YouTube",
+      "tags": ["English", "Speaking"],
+      "description": "Tài liệu luyện nói",
+      "favorite": false,
+      "archived": false
+    }
+  ]
+}

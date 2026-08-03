@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Knowledge Vault - lưu trữ tài liệu, bài viết và tài nguyên cá nhân.">
+  <meta name="theme-color" content="#4f8cff">
+  <title>Knowledge Vault</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <button id="mobileMenuButton" class="icon-button mobile-only" type="button" aria-label="Mở menu">☰</button>
+
+        <a class="brand" href="#" data-view="dashboard">
+          <span class="brand-mark">K</span>
+          <span class="brand-copy">
+            <strong>Knowledge Vault</strong>
+            <small>Your personal library</small>
+          </span>
+        </a>
+      </div>
+
+      <label class="global-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Tìm tiêu đề, URL, tag, thư mục..." autocomplete="off">
+        <button id="clearSearchButton" class="search-clear hidden" type="button" aria-label="Xóa tìm kiếm">×</button>
+      </label>
+
+      <div class="top-actions">
+        <button id="openImportButton" class="ghost-button desktop-only" type="button">⇧ Import</button>
+        <button id="openTelegramButton" class="telegram-button desktop-only" type="button">✈ Telegram</button>
+        <button id="openBookmarkButton" class="primary-button" type="button">＋ <span class="desktop-only">Thêm tài liệu</span></button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-scroll">
+          <nav class="main-nav">
+            <button class="nav-item active" type="button" data-view="dashboard"><span>◫</span><span>Dashboard</span></button>
+            <button class="nav-item" type="button" data-view="library"><span>▣</span><span>Thư viện</span><b id="libraryCount">0</b></button>
+            <button class="nav-item" type="button" data-view="inbox"><span>⌁</span><span>Chưa phân loại</span><b id="inboxCount">0</b></button>
+            <button class="nav-item" type="button" data-view="favorites"><span>★</span><span>Yêu thích</span><b id="favoriteCount">0</b></button>
+            <button class="nav-item" type="button" data-view="archive"><span>◧</span><span>Lưu trữ</span><b id="archiveCount">0</b></button>
+          </nav>
+
+          <section class="folder-section">
+            <div class="sidebar-section-title">
+              <span>THƯ MỤC</span>
+              <button id="addRootFolderButton" class="mini-button" type="button" title="Tạo thư mục">＋</button>
+            </div>
+
+            <div id="folderTree" class="folder-tree"></div>
+          </section>
+
+          <section class="source-section">
+            <div class="sidebar-section-title"><span>NGUỒN TÀI LIỆU</span></div>
+            <div id="sourceQuickList" class="source-quick-list"></div>
+          </section>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="openSettingsButton" class="nav-item" type="button"><span>⚙</span><span>Cài đặt</span></button>
+
+          <div class="storage-box">
+            <div><span>Dữ liệu trình duyệt</span><strong id="storageUsageText">0 KB</strong></div>
+            <div class="storage-bar"><span id="storageUsageBar"></span></div>
+          </div>
+        </div>
+      </aside>
+
+      <button id="sidebarBackdrop" class="sidebar-backdrop hidden" type="button" aria-label="Đóng menu"></button>
+
+      <main class="content">
+        <section class="hero">
+          <div>
+            <span class="hero-kicker">PERSONAL KNOWLEDGE BASE</span>
+            <h1 id="pageTitle">Kho kiến thức của bạn</h1>
+            <p id="pageDescription">Lưu mọi tài nguyên hữu ích vào đúng thư mục để tìm lại trong vài giây.</p>
+          </div>
+
+          <div class="hero-actions">
+            <button id="exportJsonButton" class="ghost-button" type="button">Export JSON</button>
+            <button id="exportCsvButton" class="ghost-button" type="button">Export CSV</button>
+          </div>
+        </section>
+
+        <section id="dashboardStats" class="stats-grid">
+          <article class="stat-card stat-blue">
+            <div><span>Tổng tài liệu</span><i>▣</i></div>
+            <strong id="totalStat">0</strong>
+            <small>Tài liệu đang hoạt động</small>
+          </article>
+
+          <article class="stat-card stat-sky">
+            <div><span>Thư mục</span><i>◫</i></div>
+            <strong id="folderStat">0</strong>
+            <small>Tối đa 3 cấp</small>
+          </article>
+
+          <article class="stat-card stat-pink">
+            <div><span>Tags</span><i>#</i></div>
+            <strong id="tagStat">0</strong>
+            <small>Từ khóa tìm kiếm</small>
+          </article>
+
+          <article class="stat-card stat-rose">
+            <div><span>Yêu thích</span><i>★</i></div>
+            <strong id="favoriteStat">0</strong>
+            <small>Tài liệu quan trọng</small>
+          </article>
+        </section>
+
+        <section class="content-toolbar">
+          <div>
+            <h2 id="collectionTitle">Tài liệu gần đây</h2>
+            <p id="resultCountText">0 tài liệu</p>
+          </div>
+
+          <div class="toolbar-controls">
+            <select id="folderLevel1Filter" aria-label="Lọc thư mục cấp 1">
+              <option value="all">Folder cấp 1</option>
+            </select>
+
+            <select id="folderLevel2Filter" aria-label="Lọc thư mục cấp 2" disabled>
+              <option value="all">Folder cấp 2</option>
+            </select>
+
+            <select id="folderLevel3Filter" aria-label="Lọc thư mục cấp 3" disabled>
+              <option value="all">Folder cấp 3</option>
+            </select>
+
+            <select id="sourceFilter" aria-label="Lọc nguồn">
+              <option value="all">Tất cả nguồn</option>
+            </select>
+
+            <select id="sortFilter" aria-label="Sắp xếp">
+              <option value="newest">Mới nhất</option>
+              <option value="oldest">Cũ nhất</option>
+              <option value="title-asc">Tên A–Z</option>
+              <option value="title-desc">Tên Z–A</option>
+            </select>
+
+            <button id="toggleViewButton" class="icon-button" type="button" title="Đổi kiểu hiển thị">▦</button>
+          </div>
+        </section>
+
+        <section id="bulkActionBar" class="bulk-action-bar">
+          <label class="bulk-select-all">
+            <input id="selectAllVisibleCheckbox" type="checkbox">
+            <span>Chọn tất cả đang hiển thị</span>
+          </label>
+
+          <div id="bulkSelectionActions" class="bulk-selection-actions hidden">
+            <strong id="selectedCountText">0 tài liệu đã chọn</strong>
+            <button id="clearSelectionButton" class="link-button" type="button">Bỏ chọn</button>
+            <button id="bulkDeleteButton" class="danger-button compact" type="button">Xóa đã chọn</button>
+          </div>
+        </section>
+
+        <section id="activeFilters" class="active-filters hidden">
+          <div id="filterChips"></div>
+          <button id="clearFiltersButton" class="link-button" type="button">Xóa bộ lọc</button>
+        </section>
+
+        <section id="bookmarkGrid" class="bookmark-grid" aria-live="polite"></section>
+
+        <section id="emptyState" class="empty-state hidden">
+          <div>🔖</div>
+          <h2 id="emptyTitle">Chưa có tài liệu</h2>
+          <p id="emptyDescription">Thêm tài liệu đầu tiên hoặc import từ CSV/JSON.</p>
+          <div>
+            <button id="emptyAddButton" class="primary-button" type="button">＋ Thêm tài liệu</button>
+            <button id="emptyImportButton" class="ghost-button" type="button">⇧ Import</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <template id="bookmarkCardTemplate">
+    <article class="bookmark-card">
+      <label class="card-select" title="Chọn tài liệu">
+        <input class="bookmark-select-checkbox" type="checkbox">
+        <span></span>
+      </label>
+
+      <div class="card-head">
+        <div class="site-avatar">
+          <img class="favicon" alt="">
+          <span class="favicon-fallback">↗</span>
+        </div>
+
+        <div class="card-title-wrap">
+          <a class="bookmark-title" target="_blank" rel="noopener noreferrer"></a>
+          <small class="bookmark-domain"></small>
+        </div>
+
+        <div class="card-actions">
+          <button class="favorite-button icon-button" type="button" title="Yêu thích">☆</button>
+          <button class="more-button icon-button" type="button" title="Tùy chọn">⋯</button>
+
+          <div class="card-menu hidden">
+            <button type="button" data-action="open">Mở liên kết</button>
+            <button type="button" data-action="copy">Sao chép URL</button>
+            <button type="button" data-action="edit">Chỉnh sửa</button>
+            <button type="button" data-action="archive">Lưu trữ</button>
+            <button type="button" data-action="delete" class="danger-text">Xóa</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="bookmark-description"></p>
+      <div class="tag-list"></div>
+      <div class="folder-path"></div>
+
+      <footer>
+        <span class="source-badge"></span>
+        <time class="bookmark-time"></time>
+      </footer>
+    </article>
+  </template>
+
+  <div id="bookmarkModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <header class="modal-header">
+        <div><span class="modal-kicker">DOCUMENT</span><h2 id="bookmarkModalTitle">Thêm tài liệu</h2></div>
+        <button id="closeBookmarkModalButton" class="icon-button" type="button">×</button>
+      </header>
+
+      <form id="bookmarkForm" novalidate>
+        <div class="modal-body">
+          <input id="bookmarkId" type="hidden">
+
+          <label class="field full">
+            <span>URL *</span>
+            <input id="bookmarkUrl" type="url" placeholder="https://..." required>
+            <small id="bookmarkUrlError" class="field-error"></small>
+          </label>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Tiêu đề</span>
+              <input id="bookmarkTitle" type="text" maxlength="180" placeholder="Tên tài liệu">
+            </label>
+
+            <label class="field">
+              <span>Nguồn tài liệu</span>
+              <select id="bookmarkSource">
+                <option value="Website">Website</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Threads">Threads</option>
+                <option value="YouTube">YouTube</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Podcast">Podcast</option>
+                <option value="Google Drive">Google Drive</option>
+                <option value="Tài liệu nội bộ">Tài liệu nội bộ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="folder-fields">
+            <legend>Thư mục</legend>
+
+            <div class="form-grid three-columns">
+              <label class="field">
+                <span>Folder cấp 1</span>
+                <select id="bookmarkFolderLevel1">
+                  <option value="">Chưa phân loại</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Folder cấp 2</span>
+                <select id="bookmarkFolderLevel2" disabled>
+                  <option value="">Không chọn</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Folder cấp 3</span>
+                <select id="bookmarkFolderLevel3" disabled>
+                  <option value="">Không chọn</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="field full">
+            <span>Tags</span>
+            <input id="bookmarkTags" type="text" maxlength="300" placeholder="AI, English, Design">
+            <small>Phân tách nhiều tag bằng dấu phẩy.</small>
+          </label>
+
+          <label class="field full">
+            <span>Ghi chú</span>
+            <textarea id="bookmarkDescription" rows="5" maxlength="1000" placeholder="Tóm tắt nội dung hoặc lý do cần lưu..."></textarea>
+            <small id="descriptionCounter" class="counter">0/1000</small>
+          </label>
+
+          <label class="check-row">
+            <input id="bookmarkFavorite" type="checkbox">
+            <span>Đánh dấu yêu thích</span>
+          </label>
+        </div>
+
+        <footer class="modal-footer">
+          <button id="cancelBookmarkButton" class="ghost-button" type="button">Hủy</button>
+          <button id="saveBookmarkButton" class="primary-button" type="submit">Lưu tài liệu</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div id="folderModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-small">
+      <header class="modal-header">
+        <div><span class="modal-kicker">FOLDER</span><h2 id="folderModalTitle">Tạo thư mục</h2></div>
+        <button id="closeFolderModalButton" class="icon-button" type="button">×</button>
+      </header>
+
+      <form id="folderForm">
+        <div class="modal-body">
+          <input id="folderId" type="hidden">
+
+          <label class="field full">
+            <span>Cấp thư mục</span>
+            <select id="folderLevel">
+              <option value="1">Cấp 1</option>
+              <option value="2">Cấp 2</option>
+              <option value="3">Cấp 3</option>
+            </select>
+          </label>
+
+          <label id="folderParentLevel1Field" class="field full hidden">
+            <span>Folder cấp 1</span>
+            <select id="folderParentLevel1"></select>
+          </label>
+
+          <label id="folderParentLevel2Field" class="field full hidden">
+            <span>Folder cấp 2</span>
+            <select id="folderParentLevel2"></select>
+          </label>
+
+          <label class="field full">
+            <span>Tên folder *</span>
+            <input id="folderName" type="text" maxlength="80" required placeholder="Ví dụ: Learning">
+            <small id="folderNameError" class="field-error"></small>
+          </label>
+        </div>
+
+        <footer class="modal-footer">
+          <button id="cancelFolderButton" class="ghost-button" type="button">Hủy</button>
+          <button class="primary-button" type="submit">Lưu folder</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div id="importModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-large">
+      <header class="modal-header">
+        <div><span class="modal-kicker">IMPORT</span><h2>Import dữ liệu</h2></div>
+        <button id="closeImportModalButton" class="icon-button" type="button">×</button>
+      </header>
+
+      <div class="modal-body">
+        <section id="importDropzone" class="dropzone" tabindex="0">
+          <input id="importFileInput" type="file" accept=".csv,.json" hidden>
+          <div>⇧</div>
+          <h3>Kéo thả file CSV/JSON</h3>
+          <p>Folder cấp 1, 2 và 3 được nhập ở các cột riêng.</p>
+          <button id="chooseImportFileButton" class="ghost-button" type="button">Chọn file</button>
+        </section>
+
+        <div class="import-options">
+          <label class="field">
+            <span>Khi URL bị trùng</span>
+            <select id="duplicateStrategy">
+              <option value="skip">Bỏ qua</option>
+              <option value="update">Cập nhật bản cũ</option>
+              <option value="keep">Giữ cả hai</option>
+            </select>
+          </label>
+
+          <div class="template-actions">
+            <button id="downloadCsvTemplateButton" class="link-button" type="button">Tải CSV mẫu</button>
+            <button id="downloadJsonTemplateButton" class="link-button" type="button">Tải JSON mẫu</button>
+          </div>
+        </div>
+
+        <section id="importPreview" class="import-preview hidden">
+          <div class="preview-head">
+            <div><h3>Xem trước</h3><p id="importPreviewSummary"></p></div>
+            <button id="removeImportFileButton" class="link-button" type="button">Chọn file khác</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Trạng thái</th>
+                  <th>URL</th>
+                  <th>Tiêu đề</th>
+                  <th>Folder cấp 1</th>
+                  <th>Folder cấp 2</th>
+                  <th>Folder cấp 3</th>
+                  <th>Nguồn</th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div id="importMessage" class="notice hidden"></div>
+      </div>
+
+      <footer class="modal-footer">
+        <button id="cancelImportButton" class="ghost-button" type="button">Hủy</button>
+        <button id="confirmImportButton" class="primary-button" type="button" disabled>Import dữ liệu</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="telegramModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-small">
+      <header class="modal-header">
+        <div><span class="modal-kicker">INTEGRATION</span><h2>Telegram Bot</h2></div>
+        <button id="closeTelegramModalButton" class="icon-button" type="button">×</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="telegram-card">
+          <div class="telegram-icon">✈</div>
+          <div><h3>Sườn tích hợp đã sẵn sàng</h3><p>Bot sẽ nhận link, xác định nguồn tài liệu và lưu vào folder đã chọn.</p></div>
+        </div>
+
+        <div class="notice info">
+          Bot Token không được đặt trong JavaScript phía trình duyệt. Phần backend và webhook sẽ được phát triển ở giai đoạn tiếp theo.
+        </div>
+
+        <ol class="telegram-flow">
+          <li>Share link cho bot.</li>
+          <li>Bot nhận title, folder cấp 1, cấp 2, cấp 3 và tags.</li>
+          <li>Backend lưu bookmark với <code>captureMethod: "telegram"</code>.</li>
+          <li>Card chỉ hiển thị nguồn thật như YouTube, Facebook hoặc Website.</li>
+        </ol>
+      </div>
+
+      <footer class="modal-footer"><button id="closeTelegramInfoButton" class="primary-button" type="button">Đã hiểu</button></footer>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-small">
+      <header class="modal-header">
+        <div><span class="modal-kicker">SETTINGS</span><h2>Cài đặt dữ liệu</h2></div>
+        <button id="closeSettingsModalButton" class="icon-button" type="button">×</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="settings-card">
+          <h3>Sao lưu</h3>
+          <p>Export toàn bộ bookmark và folder.</p>
+          <div>
+            <button id="settingsExportJsonButton" class="ghost-button" type="button">JSON</button>
+            <button id="settingsExportCsvButton" class="ghost-button" type="button">CSV</button>
+          </div>
+        </div>
+
+        <div class="settings-card danger-zone">
+          <h3>Xóa toàn bộ dữ liệu</h3>
+          <p>Thao tác này không thể hoàn tác.</p>
+          <button id="deleteAllDataButton" class="danger-button" type="button">Xóa dữ liệu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="modal modal-small">
+      <header class="modal-header">
+        <div><span class="modal-kicker">CONFIRM</span><h2 id="confirmTitle">Xác nhận</h2></div>
+        <button id="closeConfirmButton" class="icon-button" type="button">×</button>
+      </header>
+
+      <div class="modal-body"><p id="confirmMessage"></p></div>
+
+      <footer class="modal-footer">
+        <button id="cancelConfirmButton" class="ghost-button" type="button">Hủy</button>
+        <button id="confirmActionButton" class="danger-button" type="button">Xác nhận</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/import.js" defer></script>
+  <script src="js/telegram.js" defer></script>
+  <script src="js/script.js" defer></script>
+</body>
+</html>
